@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Interactive Triangle with Confetti</title>
+<style>
+  /* Triangle shape */
+  .triangle {
+    width: 0;
+    height: 0;
+    border-left: 20px solid transparent;
+    border-right: 20px solid transparent;
+    border-bottom: 30px solid #333;
+    cursor: pointer;
+    transition: transform 0.5s ease;
+  }
+
+  /* When active, rotate the triangle */
+  .triangle.active {
+    transform: rotate(60deg);
+  }
+
+  /* Hidden text container */
+  .slide-text {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 1.5s ease, padding 1.5s ease;
+    background: #eee;
+    padding: 0 10px;
+    font-size: 20px;
+    font-weight: bold;
+  }
+
+  /* When active, expand the text */
+  .slide-text.active {
+    max-height: 600px; /* slide down more */
+    padding: 10px;
+  }
+
+  /* Image inside slide-text */
+  .slide-text img {
+    max-width: 100%;
+    height: auto;
+    display: block;
+    margin-top: 10px;
+  }
+
+  /* Confetti containers */
+  .confetti-container {
+    position: fixed;
+    bottom: 0;
+    width: 100px;
+    height: 0;
+    pointer-events: none; /* allow clicks through */
+    overflow: visible;
+    z-index: 9999;
+  }
+  .confetti-left {
+    left: 0;
+  }
+  .confetti-right {
+    right: 0;
+  }
+
+  /* Confetti piece */
+  .confetti {
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    background-color: red; /* default color */
+    opacity: 1;
+    border-radius: 2px;
+    animation: popUp 1s forwards;
+  }
+
+  @keyframes popUp {
+    0% {
+      transform: translate(0, 0) rotate(0deg);
+      opacity: 1;
+    }
+    100% {
+      transform: translate(var(--move-x), -700px) rotate(3600deg);
+      opacity: 0;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="triangle" id="triangle"></div>
+<div class="slide-text" id="slideText">
+  <p>if you're reading this you're gay.</p>
+  <img src="1.jpg" alt="Sliding image" />
+</div>
+
+<!-- Confetti containers -->
+<div class="confetti-container confetti-left" id="confettiLeft"></div>
+<div class="confetti-container confetti-right" id="confettiRight"></div>
+
+<script>
+  const triangle = document.getElementById('triangle');
+  const slideText = document.getElementById('slideText');
+  const confettiLeft = document.getElementById('confettiLeft');
+  const confettiRight = document.getElementById('confettiRight');
+
+  const colors = ['#f94144', '#f3722c', '#f9c74f', '#90be6d', '#577590'];
+
+  triangle.addEventListener('click', () => {
+    triangle.classList.toggle('active');
+    slideText.classList.toggle('active');
+
+    // Launch confetti from both corners
+    launchConfetti(confettiLeft, 'left');
+    launchConfetti(confettiRight, 'right');
+  });
+
+  function launchConfetti(container, side) {
+    const count = 20;
+
+    for(let i = 0; i < count; i++) {
+      const confetti = document.createElement('div');
+      confetti.classList.add('confetti');
+
+      // Random color
+      confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+
+      // Bigger horizontal move (150 to 350 px)
+      let moveX;
+      if (side === 'left') {
+        moveX = Math.random() * 200 + 150; // right
+      } else {
+        moveX = -(Math.random() * 200 + 150); // left
+      }
+      confetti.style.setProperty('--move-x', moveX + 'px');
+
+      // Random horizontal start position inside container width (100px)
+      confetti.style.left = Math.random() * 100 + 'px';
+
+      // Stagger animation delay
+      confetti.style.animationDelay = (Math.random() * 0.5) + 's';
+
+      container.appendChild(confetti);
+
+      confetti.addEventListener('animationend', () => {
+        confetti.remove();
+      });
+    }
+  }
+</script>
+
+</body>
+</html>
